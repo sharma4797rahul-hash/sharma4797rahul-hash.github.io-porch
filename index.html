@@ -4,13 +4,204 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>VELOCITY — Porsche 911 GT3 RS</title>
-  <link rel="stylesheet" href="./style.css" />
+  <style>
+    :root {
+      --bg: #f4f4f1;
+      --ink: #0d0e11;
+      --muted: #555b66;
+      --accent: #d91e18;
+      --card: #ffffff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    .topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 28px;
+      background: rgba(244, 244, 241, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(13, 14, 17, 0.08);
+    }
+
+    .logo { font-weight: 900; letter-spacing: 0.14em; font-size: 0.95rem; }
+    .logo span { font-weight: 500; color: var(--muted); }
+    .nav { display: flex; gap: 22px; }
+    .nav a {
+      text-decoration: none; color: var(--ink);
+      font-size: 0.78rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .reserve-btn {
+      text-decoration: none; background: var(--accent); color: #fff;
+      padding: 9px 16px; font-weight: 700; font-size: 0.78rem;
+      text-transform: uppercase; letter-spacing: 0.08em; border-radius: 3px;
+    }
+
+    .scroll-stage { height: 300vh; position: relative; }
+    .sticky-frame {
+      position: sticky; top: 0; height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: space-between;
+      padding: 80px 20px 24px; overflow: hidden;
+    }
+
+    .blueprint-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(13, 14, 17, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(13, 14, 17, 0.05) 1px, transparent 1px);
+      background-size: 44px 44px;
+      pointer-events: none;
+    }
+
+    .giant-bg-text {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -52%);
+      font-size: clamp(5rem, 20vw, 20rem);
+      font-weight: 900; letter-spacing: -0.04em;
+      color: rgba(13, 14, 17, 0.05);
+      white-space: nowrap; pointer-events: none; user-select: none;
+    }
+
+    .phase-pill {
+      position: relative; z-index: 5;
+      font-size: 0.72rem; font-weight: 800; letter-spacing: 0.15em;
+      color: var(--accent); background: rgba(217, 30, 24, 0.08);
+      border: 1px solid rgba(217, 30, 24, 0.25);
+      padding: 6px 14px; border-radius: 999px;
+    }
+
+    .car-viewport {
+      position: relative; width: min(960px, 95vw);
+      aspect-ratio: 16 / 9; will-change: transform;
+    }
+
+    .car-layer { position: absolute; inset: 0; }
+    .car-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+    .render-layer {
+      clip-path: inset(0 100% 0 0);
+      will-change: clip-path;
+    }
+
+    .wipe-line {
+      position: absolute; top: 8%; bottom: 14%; left: 0;
+      width: 3px; background: var(--accent);
+      box-shadow: 0 0 16px var(--accent), 0 0 32px rgba(217, 30, 24, 0.75);
+      opacity: 0; pointer-events: none; z-index: 6;
+    }
+
+    .wipe-tag {
+      position: absolute; top: -22px; left: -34px;
+      background: var(--accent); color: #fff;
+      font-size: 0.62rem; font-weight: 800; letter-spacing: 0.1em;
+      padding: 3px 7px; white-space: nowrap; border-radius: 2px;
+    }
+
+    .telemetry-bar {
+      position: relative; z-index: 5;
+      width: min(960px, 95vw);
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(10px);
+      border: 1px solid rgba(13, 14, 17, 0.08);
+      padding: 14px 18px; border-radius: 6px;
+    }
+
+    .tele-label {
+      display: block; font-size: 0.66rem; font-weight: 700;
+      letter-spacing: 0.13em; color: var(--muted);
+    }
+    .tele-val { font-size: clamp(1rem, 2.2vw, 1.55rem); font-weight: 900; }
+
+    .aero-section {
+      background: #0d0e11; color: #f5f5f3; padding: 96px 24px;
+    }
+    .aero-inner { max-width: 1040px; margin: 0 auto; }
+    .eyebrow {
+      display: block; font-size: 0.75rem; font-weight: 800;
+      letter-spacing: 0.16em; color: var(--accent); margin-bottom: 12px;
+    }
+    .aero-inner h2 {
+      font-size: clamp(1.9rem, 4.5vw, 3.4rem);
+      font-weight: 900; line-height: 1.06; margin-bottom: 18px;
+    }
+    .aero-inner > p {
+      max-width: 660px; font-size: 1.05rem; line-height: 1.65;
+      color: #b8bec9; margin-bottom: 40px;
+    }
+    .aero-cards {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;
+    }
+    .aero-card {
+      background: #16181e; border: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 3px solid var(--accent); padding: 24px; border-radius: 4px;
+    }
+    .aero-card h3 { font-size: 1.1rem; margin-bottom: 8px; }
+    .aero-card p { font-size: 0.92rem; line-height: 1.58; color: #b8bec9; }
+
+    .config-section { max-width: 1040px; margin: 0 auto; padding: 96px 24px; }
+    .config-header h2 { font-size: clamp(1.9rem, 4vw, 3rem); font-weight: 900; margin-bottom: 32px; }
+    .config-stage {
+      display: grid; grid-template-columns: 1.35fr 1fr; gap: 32px; align-items: center;
+    }
+    .config-preview {
+      background: var(--card); border: 1px solid rgba(13, 14, 17, 0.08);
+      border-radius: 8px; padding: 24px;
+    }
+    .paint-badge { margin-top: 10px; font-size: 0.85rem; font-weight: 700; color: var(--muted); }
+    .ctrl-label {
+      font-size: 0.72rem; font-weight: 800; letter-spacing: 0.14em;
+      color: var(--muted); margin-bottom: 12px;
+    }
+    .swatches { display: flex; gap: 12px; margin-bottom: 24px; }
+    .swatch {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 3px solid #fff; box-shadow: 0 0 0 1px rgba(13, 14, 17, 0.25);
+      cursor: pointer; transition: transform 0.2s ease;
+    }
+    .swatch.active { transform: scale(1.15); box-shadow: 0 0 0 2.5px var(--accent); }
+    .summary-box {
+      background: var(--card); border: 1px solid rgba(13, 14, 17, 0.08);
+      border-radius: 6px; padding: 18px; display: grid; gap: 12px;
+    }
+    .summary-box div {
+      display: flex; justify-content: space-between; font-size: 0.88rem;
+      border-bottom: 1px solid rgba(13, 14, 17, 0.06); padding-bottom: 8px;
+    }
+    .summary-box div:last-child { border-bottom: none; padding-bottom: 0; }
+    .summary-box span { color: var(--muted); }
+
+    .footer {
+      border-top: 1px solid rgba(13, 14, 17, 0.1);
+      padding: 24px 28px; display: flex; justify-content: space-between;
+      font-size: 0.78rem; font-weight: 700; color: var(--muted);
+    }
+    .footer a { color: var(--ink); text-decoration: none; }
+
+    @media (max-width: 820px) {
+      .nav { display: none; }
+      .telemetry-bar { grid-template-columns: repeat(2, 1fr); }
+      .config-stage { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
   <header class="topbar">
     <div class="logo">VELOCITY <span>MOTOR CO.</span></div>
     <nav class="nav">
-      <a href="#stage">01 Blueprint</a>
+      <a href="#stage">01 Sketch Wipe</a>
       <a href="#aero">02 Aerodynamics</a>
       <a href="#configurator">03 Spec &amp; Paint</a>
     </nav>
@@ -18,140 +209,142 @@
   </header>
 
   <main>
-    <!-- 1. Multi-Stage Scroll Showcase: Blueprint Sketch -> Full Render -> Callout Hotspots -->
     <section id="stage" class="scroll-stage">
       <div class="sticky-frame">
         <div class="blueprint-grid"></div>
         <div class="giant-bg-text" id="bgText">GT3 RS</div>
-
-        <div class="phase-pill" id="phasePill">PHASE 01 · ENGINEERING BLUEPRINT</div>
+        <div class="phase-pill" id="phasePill">PHASE 01 · LINE SKETCH</div>
 
         <div class="car-viewport" id="carViewport">
-          <!-- Blueprint / Sketch Layer -->
-          <div class="car-layer sketch-layer" id="sketchLayer">
-            <img src="./assets/gt3rs.png" alt="Porsche 911 GT3 RS Sketch" class="car-img" />
-            <svg class="tech-overlay" viewBox="0 0 1000 560" aria-hidden="true">
-              <line x1="80" y1="490" x2="920" y2="490" stroke="#0d0e11" stroke-width="1.5" stroke-dasharray="6 6" />
-              <line x1="80" y1="480" x2="80" y2="500" stroke="#0d0e11" stroke-width="2" />
-              <line x1="920" y1="480" x2="920" y2="500" stroke="#0d0e11" stroke-width="2" />
-              <text x="500" y="514" text-anchor="middle" font-size="14" font-family="monospace" fill="#0d0e11">WHEELBASE: 2,457 MM · OVERALL LENGTH: 4,572 MM</text>
-              <circle cx="265" cy="378" r="76" fill="none" stroke="#d91e18" stroke-width="1.5" stroke-dasharray="4 4" />
-              <circle cx="765" cy="378" r="82" fill="none" stroke="#d91e18" stroke-width="1.5" stroke-dasharray="4 4" />
+          <!-- Sketch Layer -->
+          <div class="car-layer">
+            <svg class="car-svg" viewBox="0 0 1000 500" aria-label="Porsche 911 GT3 RS line sketch">
+              <line x1="120" y1="425" x2="890" y2="425" stroke="#0d0e11" stroke-width="1.5" stroke-dasharray="6 6" />
+              <!-- Roofline, hood, fenders, swan-neck wing -->
+              <path d="M145 335 L210 312 L345 292 L465 215 L635 215 L775 268 L845 275 L845 245 L770 155 L790 148 L885 242 L875 256 L860 245 L860 330 L835 350 L210 350 Z"
+                    fill="none" stroke="#0d0e11" stroke-width="3" stroke-linejoin="round" />
+              <!-- Side window & vents -->
+              <path d="M475 225 L625 225 L725 268 L455 268 Z" fill="none" stroke="#0d0e11" stroke-width="2.2" />
+              <path d="M330 282 L375 264 L382 276 L338 292 Z" fill="none" stroke="#d91e18" stroke-width="2" />
+              <!-- Wheels -->
+              <circle cx="285" cy="350" r="66" fill="none" stroke="#0d0e11" stroke-width="3" />
+              <circle cx="285" cy="350" r="42" fill="none" stroke="#0d0e11" stroke-width="1.8" stroke-dasharray="5 4" />
+              <circle cx="755" cy="350" r="68" fill="none" stroke="#0d0e11" stroke-width="3" />
+              <circle cx="755" cy="350" r="44" fill="none" stroke="#0d0e11" stroke-width="1.8" stroke-dasharray="5 4" />
+              <text x="505" y="452" text-anchor="middle" font-size="13" font-family="monospace" fill="#0d0e11">911 GT3 RS · WHEELBASE 2,457 MM · ACTIVE DRS AERO</text>
             </svg>
           </div>
 
-          <!-- Full Color Render Layer (Wiped in on scroll + tintable via configurator) -->
+          <!-- Rendered Color Layer -->
           <div class="car-layer render-layer" id="renderLayer">
-            <img src="./assets/gt3rs.png" alt="Porsche 911 GT3 RS Studio Render" class="car-img" id="carRenderImg" />
+            <svg class="car-svg" id="stageRenderSvg" viewBox="0 0 1000 500" aria-label="Porsche 911 GT3 RS render">
+              <defs>
+                <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" class="body-stop-1" stop-color="#e2e6ec" />
+                  <stop offset="55%" class="body-stop-2" stop-color="#aeb5bf" />
+                  <stop offset="100%" class="body-stop-3" stop-color="#6e7580" />
+                </linearGradient>
+              </defs>
+              <ellipse cx="510" cy="415" rx="390" ry="18" fill="rgba(13,14,17,0.16)" />
+              <!-- Swan-neck wing -->
+              <path d="M770 155 L790 148 L885 242 L875 256 L860 245 L860 275 L845 275 L845 245 Z" fill="#181a1f" />
+              <path d="M760 152 L905 144 L900 160 L768 164 Z" fill="#111317" />
+              <!-- Car body -->
+              <path d="M145 335 L210 312 L345 292 L465 215 L635 215 L775 268 L860 275 L860 330 L835 350 L210 350 Z"
+                    fill="url(#bodyGrad)" stroke="#0d0e11" stroke-width="2.5" />
+              <!-- Cabin glass -->
+              <path d="M475 225 L625 225 L725 268 L455 268 Z" fill="#171b22" opacity="0.9" />
+              <!-- Fender louver accent -->
+              <path d="M330 282 L375 264 L382 276 L338 292 Z" fill="#d91e18" />
+              <!-- Front & rear wheels -->
+              <g>
+                <circle cx="285" cy="350" r="66" fill="#121418" />
+                <circle cx="285" cy="350" r="46" fill="#2b2f36" stroke="#8f96a3" stroke-width="3" />
+                <circle cx="285" cy="350" r="14" fill="#d91e18" />
+              </g>
+              <g>
+                <circle cx="755" cy="350" r="68" fill="#121418" />
+                <circle cx="755" cy="350" r="48" fill="#2b2f36" stroke="#8f96a3" stroke-width="3" />
+                <circle cx="755" cy="350" r="14" fill="#d91e18" />
+              </g>
+            </svg>
           </div>
 
-          <!-- Red Scanner Wipe Line -->
+          <!-- Red Wipe Edge -->
           <div class="wipe-line" id="wipeLine">
-            <span class="wipe-tag">RENDER PASS</span>
-          </div>
-
-          <!-- Interactive / Scroll-Revealed Engineering Hotspots -->
-          <div class="hotspot" id="hs-wing" style="top: 23%; left: 84%;">
-            <button type="button" class="hs-dot" aria-label="DRS Swan-Neck Wing">+</button>
-            <div class="hs-card">
-              <strong>DRS SWAN-NECK WING</strong>
-              <span>860 kg total downforce at 285 km/h with active drag reduction.</span>
-            </div>
-          </div>
-
-          <div class="hotspot" id="hs-engine" style="top: 48%; left: 66%;">
-            <button type="button" class="hs-dot" aria-label="4.0L Flat-Six Engine">+</button>
-            <div class="hs-card">
-              <strong>4.0L NATURALLY ASPIRATED FLAT-SIX</strong>
-              <span>525 PS (386 kW) · 9,000 RPM redline · Individual throttle bodies.</span>
-            </div>
-          </div>
-
-          <div class="hotspot" id="hs-brake" style="top: 66%; left: 26%;">
-            <button type="button" class="hs-dot" aria-label="PCCB Ceramic Brakes">+</button>
-            <div class="hs-card">
-              <strong>PCCB CARBON-CERAMIC BRAKES</strong>
-              <span>410 mm front rotors · Forged magnesium center-lock wheels.</span>
-            </div>
+            <span class="wipe-tag">RENDER WIPE</span>
           </div>
         </div>
 
-        <!-- Bottom Live Telemetry Bar -->
         <div class="telemetry-bar">
-          <div class="tele-item">
-            <span class="tele-label">OUTPUT</span>
-            <strong class="tele-val" data-target="525" data-suffix=" PS">0 PS</strong>
-          </div>
-          <div class="tele-item">
-            <span class="tele-label">0–100 KM/H</span>
-            <strong class="tele-val" data-target="3.2" data-decimals="1" data-suffix=" s">0.0 s</strong>
-          </div>
-          <div class="tele-item">
-            <span class="tele-label">TOP SPEED</span>
-            <strong class="tele-val" data-target="296" data-suffix=" km/h">0 km/h</strong>
-          </div>
-          <div class="tele-item">
-            <span class="tele-label">DOWNFORCE</span>
-            <strong class="tele-val" data-target="860" data-suffix=" kg">0 kg</strong>
-          </div>
+          <div><span class="tele-label">OUTPUT</span><strong class="tele-val" data-target="525" data-suffix=" PS">0 PS</strong></div>
+          <div><span class="tele-label">0–100 KM/H</span><strong class="tele-val" data-target="3.2" data-decimals="1" data-suffix=" s">0.0 s</strong></div>
+          <div><span class="tele-label">TOP SPEED</span><strong class="tele-val" data-target="296" data-suffix=" km/h">0 km/h</strong></div>
+          <div><span class="tele-label">DOWNFORCE</span><strong class="tele-val" data-target="860" data-suffix=" kg">0 kg</strong></div>
         </div>
       </div>
     </section>
 
-    <!-- 2. High-Contrast Aero & Brand Philosophy Band -->
     <section id="aero" class="aero-section">
       <div class="aero-inner">
         <span class="eyebrow">02 / FORM FOLLOWS AIRFLOW</span>
         <h2>BORN IN THE WIND TUNNEL.<br>BUILT FOR THE APEX.</h2>
-        <p>
-          Replacing the front luggage compartment with a single angled central radiator frees space
-          for active front diffusers—creating a balanced aero platform straight from motorsport.
-        </p>
+        <p>Active aerodynamics, swan-neck downforce, and a 9,000 RPM naturally aspirated flat-six built for circuit precision.</p>
         <div class="aero-cards">
           <article class="aero-card">
             <h3>Weissach Package</h3>
-            <p>Exposed carbon-weave hood, roof, rear wing, and CFRP anti-roll bars shave 15 kg of unsprung and rotational mass.</p>
+            <p>Lightweight carbon-weave elements and magnesium wheels cut unsprung mass for razor-sharp turn-in.</p>
           </article>
           <article class="aero-card">
             <h3>7-Speed PDK</h3>
-            <p>Shortened gear ratios and millisecond shifts keep the naturally aspirated flat-six pinned in its peak power band.</p>
+            <p>Close-ratio gearing keeps the 4.0L flat-six singing right at peak output out of every corner.</p>
           </article>
           <article class="aero-card">
             <h3>Track Cockpit</h3>
-            <p>Four rotary steering-wheel dials adjust compression, rebound, differential lock, and traction control on the fly.</p>
+            <p>Rotary steering controls tune compression, rebound, differential lock, and traction on the fly.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- 3. Interactive Paint & Spec Configurator -->
     <section id="configurator" class="config-section">
       <div class="config-header">
         <span class="eyebrow">03 / STUDIO CONFIGURATOR</span>
         <h2>CHOOSE YOUR SPECIFICATION</h2>
       </div>
-
       <div class="config-stage">
-        <div class="config-preview" id="configPreview">
-          <img src="./assets/gt3rs.png" alt="Configured Porsche 911 GT3 RS" id="configCarImg" />
+        <div class="config-preview">
+          <svg class="car-svg" id="configRenderSvg" viewBox="0 0 1000 500" aria-label="Configured Porsche 911 GT3 RS">
+            <ellipse cx="510" cy="415" rx="390" ry="18" fill="rgba(13,14,17,0.16)" />
+            <path d="M770 155 L790 148 L885 242 L875 256 L860 245 L860 275 L845 275 L845 245 Z" fill="#181a1f" />
+            <path d="M760 152 L905 144 L900 160 L768 164 Z" fill="#111317" />
+            <path class="cfg-body" d="M145 335 L210 312 L345 292 L465 215 L635 215 L775 268 L860 275 L860 330 L835 350 L210 350 Z"
+                  fill="#b8bec7" stroke="#0d0e11" stroke-width="2.5" />
+            <path d="M475 225 L625 225 L725 268 L455 268 Z" fill="#171b22" opacity="0.9" />
+            <path d="M330 282 L375 264 L382 276 L338 292 Z" fill="#d91e18" />
+            <circle cx="285" cy="350" r="66" fill="#121418" />
+            <circle cx="285" cy="350" r="46" fill="#2b2f36" stroke="#8f96a3" stroke-width="3" />
+            <circle cx="285" cy="350" r="14" fill="#d91e18" />
+            <circle cx="755" cy="350" r="68" fill="#121418" />
+            <circle cx="755" cy="350" r="48" fill="#2b2f36" stroke="#8f96a3" stroke-width="3" />
+            <circle cx="755" cy="350" r="14" fill="#d91e18" />
+          </svg>
           <div class="paint-badge" id="paintName">GT Silver Metallic · Standard</div>
         </div>
-
-        <div class="config-controls">
+        <div>
           <p class="ctrl-label">EXTERIOR FINISH</p>
-          <div class="swatches" role="group" aria-label="Paint Color">
-            <button type="button" class="swatch active" data-name="GT Silver Metallic · Standard" data-filter="none" style="background:#b9bec4" title="GT Silver"></button>
-            <button type="button" class="swatch" data-name="Guards Red · Heritage" data-filter="sepia(0.85) saturate(5.2) hue-rotate(-28deg) brightness(0.82) contrast(1.18)" style="background:#c91f16" title="Guards Red"></button>
-            <button type="button" class="swatch" data-name="Shark Blue · PTS" data-filter="sepia(0.8) saturate(4.5) hue-rotate(175deg) brightness(0.86) contrast(1.15)" style="background:#1769aa" title="Shark Blue"></button>
-            <button type="button" class="swatch" data-name="Lizard Green · PTS" data-filter="sepia(0.8) saturate(4.6) hue-rotate(62deg) brightness(0.88) contrast(1.14)" style="background:#56a818" title="Lizard Green"></button>
-            <button type="button" class="swatch" data-name="Obsidian Stealth · Matte" data-filter="grayscale(1) brightness(0.45) contrast(1.35)" style="background:#181a1f" title="Obsidian Stealth"></button>
+          <div class="swatches">
+            <button type="button" class="swatch active" data-name="GT Silver Metallic · Standard" data-color="#b8bec7" style="background:#b9bec4"></button>
+            <button type="button" class="swatch" data-name="Guards Red · Heritage" data-color="#c91f16" style="background:#c91f16"></button>
+            <button type="button" class="swatch" data-name="Shark Blue · PTS" data-color="#1769aa" style="background:#1769aa"></button>
+            <button type="button" class="swatch" data-name="Lizard Green · PTS" data-color="#56a818" style="background:#56a818"></button>
+            <button type="button" class="swatch" data-name="Obsidian Stealth · Matte" data-color="#1d2026" style="background:#181a1f"></button>
           </div>
-
           <div class="summary-box">
             <div><span>Engine</span><b>4.0L Naturally Aspirated Flat-6</b></div>
             <div><span>Redline</span><b>9,000 RPM</b></div>
             <div><span>Curb Weight</span><b>1,450 kg (DIN)</b></div>
-            <div><span>Nürburgring Lap</span><b>6:49.328</b></div>
+            <div><span>0–100 km/h</span><b>3.2 seconds</b></div>
           </div>
         </div>
       </div>
@@ -159,10 +352,68 @@
   </main>
 
   <footer class="footer">
-    <span>VELOCITY MOTOR CO. · PORSCHE 911 GT3 RS SHOWCASE</span>
+    <span>VELOCITY MOTOR CO. · 911 GT3 RS</span>
     <a href="#stage">Back to Top ↑</a>
   </footer>
 
-  <script src="./app.js"></script>
+  <script>
+    const stage = document.getElementById('stage');
+    const carViewport = document.getElementById('carViewport');
+    const renderLayer = document.getElementById('renderLayer');
+    const wipeLine = document.getElementById('wipeLine');
+    const bgText = document.getElementById('bgText');
+    const phasePill = document.getElementById('phasePill');
+    const teleVals = [...document.querySelectorAll('.tele-val')];
+
+    const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+    function update() {
+      const rect = stage.getBoundingClientRect();
+      const scrollable = Math.max(1, rect.height - window.innerHeight);
+      const p = clamp(-rect.top / scrollable);
+
+      const scale = 0.92 + easeOut(clamp(p / 0.2)) * 0.08 + p * 0.06;
+      carViewport.style.transform = `scale(${scale.toFixed(4)})`;
+
+      const shift = (0.5 - p) * 160;
+      bgText.style.transform = `translate(calc(-50% + ${shift.toFixed(1)}px), -52%)`;
+
+      const revealP = clamp((p - 0.18) / 0.72);
+      const hiddenPct = ((1 - revealP) * 100).toFixed(2);
+      const revealPct = (revealP * 100).toFixed(2);
+
+      renderLayer.style.clipPath = `inset(0 ${hiddenPct}% 0 0)`;
+      wipeLine.style.left = `${revealPct}%`;
+      wipeLine.style.opacity = revealP > 0.01 && revealP < 0.99 ? '1' : '0';
+
+      if (p < 0.18) phasePill.textContent = 'PHASE 01 · LINE SKETCH';
+      else if (p < 0.85) phasePill.textContent = 'PHASE 02 · RENDER WIPE';
+      else phasePill.textContent = 'PHASE 03 · TRACK SPEC READY';
+
+      const cp = easeOut(clamp(p / 0.75));
+      teleVals.forEach(el => {
+        const target = parseFloat(el.dataset.target || '0');
+        const dec = parseInt(el.dataset.decimals || '0', 10);
+        const suf = el.dataset.suffix || '';
+        el.textContent = `${(target * cp).toFixed(dec)}${suf}`;
+      });
+    }
+
+    document.querySelectorAll('.swatch').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+        btn.classList.add('active');
+        const color = btn.dataset.color || '#b8bec7';
+        document.querySelector('.cfg-body').setAttribute('fill', color);
+        document.querySelector('.body-stop-2').setAttribute('stop-color', color);
+        document.getElementById('paintName').textContent = btn.dataset.name || '';
+      });
+    });
+
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  </script>
 </body>
 </html>
