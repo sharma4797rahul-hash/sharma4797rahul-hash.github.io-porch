@@ -91,9 +91,10 @@ body {
 
 .car-stack {
   position: relative;
-  width: min(920px, 92vw);
+  width: min(940px, 92vw);
   aspect-ratio: 16 / 9;
   overflow: hidden;
+  will-change: transform;
 }
 
 .car-stack img {
@@ -105,8 +106,8 @@ body {
 }
 
 .layer-sketch {
-  filter: url(#sketch-filter);
-  opacity: 0.9;
+  filter: grayscale(1) contrast(2.6) brightness(1.12);
+  opacity: 0.55;
 }
 
 .layer-render {
@@ -116,11 +117,12 @@ body {
 
 .wipe-line {
   position: absolute;
-  top: 0;
-  bottom: 0;
+  top: 4%;
+  bottom: 4%;
   left: 0;
-  width: 2px;
+  width: 3px;
   background: var(--accent);
+  box-shadow: 0 0 14px var(--accent), 0 0 28px rgba(217, 30, 24, 0.7);
   opacity: 0;
   pointer-events: none;
 }
@@ -128,6 +130,7 @@ body {
 .stage-caption {
   text-align: center;
   margin-top: 16px;
+  will-change: transform;
 }
 
 .stage-caption .tag {
