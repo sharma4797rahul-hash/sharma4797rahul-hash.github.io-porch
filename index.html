@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VELOCITY — Porsche 911 GT3 RS</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="logo">VELOCITY <span>MOTOR CO.</span></div>
+    <nav class="nav">
+      <a href="#stage">01 Blueprint</a>
+      <a href="#aero">02 Aerodynamics</a>
+      <a href="#configurator">03 Spec &amp; Paint</a>
+    </nav>
+    <a href="#configurator" class="reserve-btn">Configure</a>
+  </header>
+
+  <main>
+    <!-- 1. Multi-Stage Scroll Showcase: Blueprint Sketch -> Full Render -> Callout Hotspots -->
+    <section id="stage" class="scroll-stage">
+      <div class="sticky-frame">
+        <div class="blueprint-grid"></div>
+        <div class="giant-bg-text" id="bgText">GT3 RS</div>
+
+        <div class="phase-pill" id="phasePill">PHASE 01 · ENGINEERING BLUEPRINT</div>
+
+        <div class="car-viewport" id="carViewport">
+          <!-- Blueprint / Sketch Layer -->
+          <div class="car-layer sketch-layer" id="sketchLayer">
+            <img src="./assets/gt3rs.png" alt="Porsche 911 GT3 RS Sketch" class="car-img" />
+            <svg class="tech-overlay" viewBox="0 0 1000 560" aria-hidden="true">
+              <line x1="80" y1="490" x2="920" y2="490" stroke="#0d0e11" stroke-width="1.5" stroke-dasharray="6 6" />
+              <line x1="80" y1="480" x2="80" y2="500" stroke="#0d0e11" stroke-width="2" />
+              <line x1="920" y1="480" x2="920" y2="500" stroke="#0d0e11" stroke-width="2" />
+              <text x="500" y="514" text-anchor="middle" font-size="14" font-family="monospace" fill="#0d0e11">WHEELBASE: 2,457 MM · OVERALL LENGTH: 4,572 MM</text>
+              <circle cx="265" cy="378" r="76" fill="none" stroke="#d91e18" stroke-width="1.5" stroke-dasharray="4 4" />
+              <circle cx="765" cy="378" r="82" fill="none" stroke="#d91e18" stroke-width="1.5" stroke-dasharray="4 4" />
+            </svg>
+          </div>
+
+          <!-- Full Color Render Layer (Wiped in on scroll + tintable via configurator) -->
+          <div class="car-layer render-layer" id="renderLayer">
+            <img src="./assets/gt3rs.png" alt="Porsche 911 GT3 RS Studio Render" class="car-img" id="carRenderImg" />
+          </div>
+
+          <!-- Red Scanner Wipe Line -->
+          <div class="wipe-line" id="wipeLine">
+            <span class="wipe-tag">RENDER PASS</span>
+          </div>
+
+          <!-- Interactive / Scroll-Revealed Engineering Hotspots -->
+          <div class="hotspot" id="hs-wing" style="top: 23%; left: 84%;">
+            <button type="button" class="hs-dot" aria-label="DRS Swan-Neck Wing">+</button>
+            <div class="hs-card">
+              <strong>DRS SWAN-NECK WING</strong>
+              <span>860 kg total downforce at 285 km/h with active drag reduction.</span>
+            </div>
+          </div>
+
+          <div class="hotspot" id="hs-engine" style="top: 48%; left: 66%;">
+            <button type="button" class="hs-dot" aria-label="4.0L Flat-Six Engine">+</button>
+            <div class="hs-card">
+              <strong>4.0L NATURALLY ASPIRATED FLAT-SIX</strong>
+              <span>525 PS (386 kW) · 9,000 RPM redline · Individual throttle bodies.</span>
+            </div>
+          </div>
+
+          <div class="hotspot" id="hs-brake" style="top: 66%; left: 26%;">
+            <button type="button" class="hs-dot" aria-label="PCCB Ceramic Brakes">+</button>
+            <div class="hs-card">
+              <strong>PCCB CARBON-CERAMIC BRAKES</strong>
+              <span>410 mm front rotors · Forged magnesium center-lock wheels.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Live Telemetry Bar -->
+        <div class="telemetry-bar">
+          <div class="tele-item">
+            <span class="tele-label">OUTPUT</span>
+            <strong class="tele-val" data-target="525" data-suffix=" PS">0 PS</strong>
+          </div>
+          <div class="tele-item">
+            <span class="tele-label">0–100 KM/H</span>
+            <strong class="tele-val" data-target="3.2" data-decimals="1" data-suffix=" s">0.0 s</strong>
+          </div>
+          <div class="tele-item">
+            <span class="tele-label">TOP SPEED</span>
+            <strong class="tele-val" data-target="296" data-suffix=" km/h">0 km/h</strong>
+          </div>
+          <div class="tele-item">
+            <span class="tele-label">DOWNFORCE</span>
+            <strong class="tele-val" data-target="860" data-suffix=" kg">0 kg</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. High-Contrast Aero & Brand Philosophy Band -->
+    <section id="aero" class="aero-section">
+      <div class="aero-inner">
+        <span class="eyebrow">02 / FORM FOLLOWS AIRFLOW</span>
+        <h2>BORN IN THE WIND TUNNEL.<br>BUILT FOR THE APEX.</h2>
+        <p>
+          Replacing the front luggage compartment with a single angled central radiator frees space
+          for active front diffusers—creating a balanced aero platform straight from motorsport.
+        </p>
+        <div class="aero-cards">
+          <article class="aero-card">
+            <h3>Weissach Package</h3>
+            <p>Exposed carbon-weave hood, roof, rear wing, and CFRP anti-roll bars shave 15 kg of unsprung and rotational mass.</p>
+          </article>
+          <article class="aero-card">
+            <h3>7-Speed PDK</h3>
+            <p>Shortened gear ratios and millisecond shifts keep the naturally aspirated flat-six pinned in its peak power band.</p>
+          </article>
+          <article class="aero-card">
+            <h3>Track Cockpit</h3>
+            <p>Four rotary steering-wheel dials adjust compression, rebound, differential lock, and traction control on the fly.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Interactive Paint & Spec Configurator -->
+    <section id="configurator" class="config-section">
+      <div class="config-header">
+        <span class="eyebrow">03 / STUDIO CONFIGURATOR</span>
+        <h2>CHOOSE YOUR SPECIFICATION</h2>
+      </div>
+
+      <div class="config-stage">
+        <div class="config-preview" id="configPreview">
+          <img src="./assets/gt3rs.png" alt="Configured Porsche 911 GT3 RS" id="configCarImg" />
+          <div class="paint-badge" id="paintName">GT Silver Metallic · Standard</div>
+        </div>
+
+        <div class="config-controls">
+          <p class="ctrl-label">EXTERIOR FINISH</p>
+          <div class="swatches" role="group" aria-label="Paint Color">
+            <button type="button" class="swatch active" data-name="GT Silver Metallic · Standard" data-filter="none" style="background:#b9bec4" title="GT Silver"></button>
+            <button type="button" class="swatch" data-name="Guards Red · Heritage" data-filter="sepia(0.85) saturate(5.2) hue-rotate(-28deg) brightness(0.82) contrast(1.18)" style="background:#c91f16" title="Guards Red"></button>
+            <button type="button" class="swatch" data-name="Shark Blue · PTS" data-filter="sepia(0.8) saturate(4.5) hue-rotate(175deg) brightness(0.86) contrast(1.15)" style="background:#1769aa" title="Shark Blue"></button>
+            <button type="button" class="swatch" data-name="Lizard Green · PTS" data-filter="sepia(0.8) saturate(4.6) hue-rotate(62deg) brightness(0.88) contrast(1.14)" style="background:#56a818" title="Lizard Green"></button>
+            <button type="button" class="swatch" data-name="Obsidian Stealth · Matte" data-filter="grayscale(1) brightness(0.45) contrast(1.35)" style="background:#181a1f" title="Obsidian Stealth"></button>
+          </div>
+
+          <div class="summary-box">
+            <div><span>Engine</span><b>4.0L Naturally Aspirated Flat-6</b></div>
+            <div><span>Redline</span><b>9,000 RPM</b></div>
+            <div><span>Curb Weight</span><b>1,450 kg (DIN)</b></div>
+            <div><span>Nürburgring Lap</span><b>6:49.328</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>VELOCITY MOTOR CO. · PORSCHE 911 GT3 RS SHOWCASE</span>
+    <a href="#stage">Back to Top ↑</a>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
