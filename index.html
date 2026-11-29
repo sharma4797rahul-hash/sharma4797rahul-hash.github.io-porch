@@ -3,15 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>PORSCHE — 911 GT3 RS Showcase</title>
+  <title>PORSCHE — 911 GT3 RS</title>
   <style>
     :root {
-      --bg: #f4f4f1;
-      --ink: #0d0e11;
-      --muted: #585f6b;
-      --accent: #d91e18;
-      --surface: #ffffff;
-      --dark: #0c0d10;
+      --bg: #f6f6f4;
+      --ink: #0c0d10;
+      --red: #d51919;
+      --muted: #666d7a;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -23,6 +21,8 @@
       overflow-x: hidden;
     }
 
+    .svg-defs { position: absolute; width: 0; height: 0; pointer-events: none; }
+
     .topbar {
       position: fixed;
       top: 0; left: 0; right: 0;
@@ -30,556 +30,417 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 15px 28px;
-      background: rgba(244, 244, 241, 0.92);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(13, 14, 17, 0.08);
+      padding: 18px 32px;
+      background: rgba(246, 246, 244, 0.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(12, 13, 16, 0.07);
     }
 
-    .logo { font-weight: 900; letter-spacing: 0.14em; font-size: 0.95rem; }
-    .logo span { font-weight: 600; color: var(--muted); }
-    .nav { display: flex; gap: 22px; }
+    .brand {
+      font-weight: 900;
+      letter-spacing: 0.2em;
+      font-size: 0.85rem;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .nav { display: flex; gap: 24px; }
     .nav a {
-      text-decoration: none; color: var(--ink);
-      font-size: 0.78rem; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 0.08em;
-    }
-    .cta-top {
-      text-decoration: none; background: var(--accent); color: #fff;
-      padding: 8px 16px; font-size: 0.78rem; font-weight: 800;
-      text-transform: uppercase; letter-spacing: 0.08em; border-radius: 3px;
+      text-decoration: none;
+      color: var(--ink);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
     }
 
-    .scroll-stage { height: 440vh; position: relative; }
-    .sticky-frame {
-      position: sticky; top: 0; height: 100vh;
-      display: flex; flex-direction: column; justify-content: space-between;
-      padding: 78px 24px 20px; overflow: hidden;
+    .stage {
+      height: 520vh;
+      position: relative;
     }
 
-    .grid-bg {
-      position: absolute; inset: 0;
-      background-image:
-        linear-gradient(to right, rgba(13, 14, 17, 0.045) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(13, 14, 17, 0.045) 1px, transparent 1px);
-      background-size: 44px 44px;
-      pointer-events: none;
+    .sticky {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
     }
 
-    .bg-wordmark {
-      position: absolute; top: 50%; left: 50%;
-      transform: translate(-50%, -50%);
-      font-size: clamp(5.5rem, 20vw, 19rem);
-      font-weight: 900; letter-spacing: -0.04em;
-      color: rgba(13, 14, 17, 0.045);
-      white-space: nowrap; pointer-events: none; user-select: none;
+    /* Red strip track that the car drives along */
+    .red-track-strip {
+      position: absolute;
+      left: -10%;
+      right: -10%;
+      top: 63%;
+      height: 22px;
+      background: var(--red);
+      transform: translateY(140px);
+      opacity: 0;
+      box-shadow: 0 8px 24px rgba(213, 25, 25, 0.25);
+      will-change: transform, opacity;
+      z-index: 3;
     }
 
-    .phase-badge {
-      align-self: center; position: relative; z-index: 6;
-      font-size: 0.72rem; font-weight: 800; letter-spacing: 0.15em;
-      color: var(--accent); background: rgba(217, 30, 24, 0.09);
-      border: 1px solid rgba(217, 30, 24, 0.25);
-      padding: 6px 14px; border-radius: 999px;
-    }
-
-    .stage-center {
-      position: relative; z-index: 5;
-      max-width: 1220px; width: 100%; margin: auto;
-      display: grid; grid-template-columns: 1.35fr 0.85fr;
-      gap: 28px; align-items: center;
-    }
-
-    .car-rig {
-      position: relative; width: 100%; aspect-ratio: 16 / 9;
-      transform-style: preserve-3d; will-change: transform;
-      background: #ffffff; border-radius: 10px;
-      border: 1px solid rgba(13, 14, 17, 0.08);
-      box-shadow: 0 20px 44px rgba(13, 14, 17, 0.08);
+    .red-track-strip::after {
+      content: "PORSCHE · 911 GT3 RS · 525 PS · 3.2 S · 296 KM/H · PORSCHE · 911 GT3 RS ·";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      padding-left: 24px;
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.24em;
+      white-space: nowrap;
       overflow: hidden;
     }
 
-    .car-angle-wrap {
-      position: absolute; inset: 0;
-      transition: opacity 0.35s ease;
+    /* Car stack: sketch + render wipe */
+    .car-box {
+      position: relative;
+      width: min(680px, 88vw);
+      aspect-ratio: 16 / 10;
+      z-index: 6;
+      will-change: transform, opacity;
     }
 
-    .car-angle-wrap img {
-      position: absolute; inset: 0;
-      width: 100%; height: 100%;
-      object-fit: cover; display: block;
+    .car-layer {
+      position: absolute;
+      inset: 0;
     }
 
-    .img-sketch {
-      filter: grayscale(1) contrast(2.8) brightness(1.12);
-      opacity: 0.65;
+    .car-layer svg {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
 
-    .img-color {
+    .sketch-layer {
+      filter: url(#sketch-lines);
+      opacity: 0.95;
+    }
+
+    .render-layer {
       clip-path: inset(0 100% 0 0);
-      will-change: clip-path, filter;
+      will-change: clip-path;
     }
 
-    .side-angle { opacity: 0; pointer-events: none; }
-    .side-angle .img-color { clip-path: inset(0 0 0 0); }
-
-    /* Flying / Gullwing Door Overlays */
-    .flying-door {
-      position: absolute; top: 34%; width: 25%; height: 18%;
-      border: 2px solid var(--accent);
-      background: linear-gradient(135deg, rgba(217, 30, 24, 0.24), rgba(13, 14, 17, 0.78));
-      color: #fff; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.1em;
-      display: grid; place-items: center; border-radius: 6px;
-      transform-origin: top center; transform: rotateX(0deg) translateY(0);
-      opacity: 0; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
-      pointer-events: none; z-index: 8;
+    .wipe-edge {
+      position: absolute;
+      top: 8%;
+      bottom: 8%;
+      left: 0;
+      width: 2px;
+      background: var(--red);
+      box-shadow: 0 0 12px var(--red);
+      opacity: 0;
+      z-index: 8;
+      pointer-events: none;
     }
 
-    .flying-door.left-door { left: 20%; }
-    .flying-door.right-door { right: 20%; }
-    .flying-door.open {
+    /* Finale: Car forms "P" first, then "ORSCHE" appears */
+    .logo-finale {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      pointer-events: none;
+      opacity: 0;
+      will-change: opacity;
+    }
+
+    .logo-word {
+      display: flex;
+      align-items: center;
+      font-size: clamp(3.4rem, 12vw, 9.5rem);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      line-height: 1;
+      color: var(--red);
+      user-select: none;
+    }
+
+    .letter-p-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .letter-p-path {
+      opacity: 0;
+      transform: scale(0.88);
+      transition: opacity 0.25s ease, transform 0.35s ease;
+    }
+
+    .letter-p-path.active {
       opacity: 1;
-      transform: rotateX(68deg) translateY(-26px);
-      box-shadow: 0 12px 24px rgba(217, 30, 24, 0.28);
+      transform: scale(1);
     }
 
-    .side-wing-door {
-      top: 30%; left: 36%; width: 26%; height: 16%;
-      transform-origin: bottom center;
+    .letters-orsche {
+      display: inline-block;
+      max-width: 0;
+      opacity: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      transform: translateX(-18px);
+      transition: max-width 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, transform 0.6s ease;
     }
-    .side-wing-door.open {
+
+    .letters-orsche.active {
+      max-width: 900px;
       opacity: 1;
-      transform: rotate(-42deg) translateY(-22px);
+      transform: translateX(0);
     }
 
-    .speed-streak {
-      position: absolute; left: -10%; right: 8%; bottom: 10%; height: 4px;
-      background: linear-gradient(90deg, transparent, rgba(217, 30, 24, 0.85), transparent);
-      opacity: 0; pointer-events: none; z-index: 7;
-    }
-    .speed-streak.active { opacity: 1; }
-
-    .wipe-bar {
-      position: absolute; top: 0; bottom: 0; left: 0; width: 3px;
-      background: var(--accent);
-      box-shadow: 0 0 14px var(--accent), 0 0 28px rgba(217, 30, 24, 0.7);
-      opacity: 0; pointer-events: none; z-index: 9;
+    /* Brand & Specs Section below scroll stage */
+    .info-section {
+      position: relative;
+      z-index: 10;
+      background: #0c0d10;
+      color: #f6f6f4;
+      padding: 96px 28px;
     }
 
-    .drive-dossier {
-      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px);
-      border: 1px solid rgba(13, 14, 17, 0.09); border-left: 4px solid var(--accent);
-      border-radius: 8px; padding: 24px;
-      box-shadow: 0 16px 36px rgba(13, 14, 17, 0.08);
+    .info-inner {
+      max-width: 1040px;
+      margin: 0 auto;
     }
 
-    .dossier-kicker {
-      font-size: 0.72rem; font-weight: 800; letter-spacing: 0.16em;
-      color: var(--accent); margin-bottom: 8px;
-    }
-    .drive-dossier h1 {
-      font-size: clamp(1.6rem, 3vw, 2.5rem); font-weight: 900;
-      line-height: 1.05; margin-bottom: 12px;
-    }
-    .dossier-copy {
-      font-size: 0.95rem; line-height: 1.6; color: var(--muted); margin-bottom: 18px;
-    }
-    .dossier-pills { display: flex; flex-wrap: wrap; gap: 8px; }
-    .dossier-pills span {
-      font-size: 0.78rem; background: var(--bg);
-      border: 1px solid rgba(13, 14, 17, 0.09); padding: 6px 10px; border-radius: 4px;
+    .tag {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      color: var(--red);
+      margin-bottom: 12px;
     }
 
-    .scroll-progress-wrap {
-      position: relative; z-index: 6; display: flex; align-items: center; gap: 14px;
-      font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; color: var(--muted);
+    .info-inner h2 {
+      font-size: clamp(2rem, 4.5vw, 3.4rem);
+      font-weight: 900;
+      margin-bottom: 16px;
     }
-    .scroll-track {
-      flex: 1; height: 4px; background: rgba(13, 14, 17, 0.12);
-      border-radius: 999px; overflow: hidden;
-    }
-    .scroll-track i { display: block; height: 100%; width: 0%; background: var(--accent); }
 
-    .brand-section { background: var(--dark); color: #f5f5f3; padding: 104px 24px; }
-    .container { max-width: 1120px; margin: 0 auto; }
-    .section-tag {
-      display: block; font-size: 0.75rem; font-weight: 800;
-      letter-spacing: 0.16em; color: var(--accent); margin-bottom: 12px;
+    .info-inner p {
+      max-width: 660px;
+      font-size: 1rem;
+      line-height: 1.65;
+      color: #b4bac5;
+      margin-bottom: 36px;
     }
-    .brand-section h2, .specs-section h2, .config-section h2 {
-      font-size: clamp(1.9rem, 4.2vw, 3.3rem); font-weight: 900;
-      line-height: 1.08; margin-bottom: 16px;
-    }
-    .section-lead {
-      max-width: 680px; font-size: 1.05rem; line-height: 1.65;
-      color: #b8bec9; margin-bottom: 44px;
-    }
-    .brand-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 22px;
-    }
-    .info-card {
-      background: #14171d; border: 1px solid rgba(255, 255, 255, 0.08);
-      border-top: 3px solid var(--accent); border-radius: 6px; padding: 26px;
-    }
-    .card-label {
-      display: block; font-size: 0.7rem; font-weight: 800;
-      letter-spacing: 0.14em; color: #9aa2b1; margin-bottom: 8px;
-    }
-    .info-card h3 { font-size: 1.25rem; margin-bottom: 10px; }
-    .info-card p { font-size: 0.94rem; line-height: 1.62; color: #c7cdd8; }
 
-    .specs-section { padding: 104px 24px; }
-    .spec-table {
-      margin-top: 28px; background: var(--surface);
-      border: 1px solid rgba(13, 14, 17, 0.08); border-radius: 8px; overflow: hidden;
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
     }
-    .spec-row {
-      display: flex; justify-content: space-between; gap: 16px;
-      padding: 18px 24px; border-bottom: 1px solid rgba(13, 14, 17, 0.07); font-size: 0.95rem;
-    }
-    .spec-row:last-child { border-bottom: none; }
-    .spec-row span { color: var(--muted); font-weight: 600; }
 
-    .config-section { padding: 0 24px 104px; }
-    .config-layout {
-      margin-top: 28px; display: grid; grid-template-columns: 1.35fr 1fr;
-      gap: 32px; align-items: center;
+    .spec-box {
+      background: #14161c;
+      border-top: 2px solid var(--red);
+      padding: 20px;
     }
-    .config-card {
-      background: var(--surface); border: 1px solid rgba(13, 14, 17, 0.08);
-      border-radius: 8px; padding: 22px;
-    }
-    .config-card img {
-      width: 100%; aspect-ratio: 16 / 9; object-fit: cover;
-      border-radius: 6px; transition: filter 0.3s ease, transform 0.35s ease;
-    }
-    .cfg-caption { margin-top: 10px; font-size: 0.85rem; font-weight: 700; color: var(--muted); }
-    .config-panel {
-      background: var(--surface); border: 1px solid rgba(13, 14, 17, 0.08);
-      border-radius: 8px; padding: 24px;
-    }
-    .panel-label {
-      font-size: 0.72rem; font-weight: 800; letter-spacing: 0.14em;
-      color: var(--muted); margin-bottom: 12px;
-    }
-    .swatch-row { display: flex; gap: 12px; margin-bottom: 24px; }
-    .swatch {
-      width: 36px; height: 36px; border-radius: 50%;
-      border: 3px solid #fff; box-shadow: 0 0 0 1px rgba(13, 14, 17, 0.25); cursor: pointer;
-    }
-    .swatch.active { transform: scale(1.15); box-shadow: 0 0 0 2.5px var(--accent); }
-    .toggle-doors-btn {
-      width: 100%; padding: 12px 16px; background: var(--ink); color: #fff;
-      border: none; border-radius: 4px; font-weight: 800; font-size: 0.82rem;
-      letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
-    }
-    .toggle-doors-btn.active { background: var(--accent); }
 
-    .footer {
-      border-top: 1px solid rgba(13, 14, 17, 0.1); padding: 24px 28px;
-      display: flex; justify-content: space-between; font-size: 0.78rem;
-      font-weight: 700; color: var(--muted);
+    .spec-box strong {
+      display: block;
+      font-size: 1.6rem;
+      font-weight: 900;
+      margin-bottom: 4px;
     }
-    .footer a { color: var(--ink); text-decoration: none; }
 
-    @media (max-width: 900px) {
+    .spec-box span {
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #9ca3af;
+    }
+
+    @media (max-width: 768px) {
       .nav { display: none; }
-      .stage-center { grid-template-columns: 1fr; }
-      .config-layout { grid-template-columns: 1fr; }
+      .red-track-strip { top: 61%; height: 18px; }
     }
   </style>
 </head>
 <body>
+  <!-- Sketch filter -->
+  <svg class="svg-defs" aria-hidden="true">
+    <filter id="sketch-lines" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="0" />
+      <feConvolveMatrix order="3" kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1" preserveAlpha="true" />
+      <feComponentTransfer>
+        <feFuncR type="table" tableValues="1 0" />
+        <feFuncG type="table" tableValues="1 0" />
+        <feFuncB type="table" tableValues="1 0" />
+      </feComponentTransfer>
+      <feMorphology operator="erode" radius="0.8" />
+    </filter>
+  </svg>
+
   <header class="topbar">
-    <div class="logo">PORSCHE <span>· 911 GT3 RS</span></div>
+    <a href="#top" class="brand">PORSCHE</a>
     <nav class="nav">
-      <a href="#stage">01 Reveal &amp; Doors</a>
-      <a href="#brand">02 Brand &amp; Founders</a>
-      <a href="#specs">03 Specifications</a>
-      <a href="#configurator">04 Configurator</a>
+      <a href="#stage">Motion</a>
+      <a href="#specs">Specs</a>
     </nav>
-    <a href="#configurator" class="cta-top">Configure</a>
   </header>
 
-  <main>
-    <section id="stage" class="scroll-stage">
-      <div class="sticky-frame">
-        <div class="grid-bg"></div>
-        <div class="bg-wordmark" id="bgWordmark">PORSCHE</div>
-        <div class="phase-badge" id="phaseBadge">01 · SKETCH TO FULL COLOR REVEAL</div>
+  <main id="top">
+    <section class="stage" id="stage">
+      <div class="sticky">
+        <div class="red-track-strip" id="redStrip"></div>
 
-        <div class="stage-center">
-          <div class="car-rig" id="carRig">
-            <div class="car-angle-wrap" id="frontAngle">
-              <img
-                src="https://commons.wikimedia.org/wiki/Special:FilePath/Porsche%20911%20GT3%20RS%20(992.1).jpg"
-                alt="Porsche 911 GT3 RS Sketch"
-                class="img-sketch"
-              />
-              <img
-                src="https://commons.wikimedia.org/wiki/Special:FilePath/Porsche%20911%20GT3%20RS%20(992.1).jpg"
-                alt="Porsche 911 GT3 RS Full Color"
-                class="img-color"
-                id="frontColorImg"
-              />
-              <div class="flying-door left-door" id="leftDoor" aria-hidden="true"><span>FLYING DOOR L</span></div>
-              <div class="flying-door right-door" id="rightDoor" aria-hidden="true"><span>FLYING DOOR R</span></div>
-            </div>
-
-            <div class="car-angle-wrap side-angle" id="sideAngle">
-              <img
-                src="https://commons.wikimedia.org/wiki/Special:FilePath/Porsche%20911%20GT3%20RS%20(5853511524).jpg"
-                alt="Porsche 911 GT3 RS Right Profile"
-                class="img-color"
-                id="sideColorImg"
-              />
-              <div class="flying-door side-wing-door" id="sideDoor" aria-hidden="true"><span>GULLWING OPEN</span></div>
-              <div class="speed-streak" id="speedStreak" aria-hidden="true"></div>
-            </div>
-
-            <div class="wipe-bar" id="wipeBar"></div>
+        <!-- Finale Logo: First "P", then "ORSCHE" -->
+        <div class="logo-finale" id="logoFinale">
+          <div class="logo-word">
+            <span class="letter-p-wrap">
+              <span class="letter-p-path" id="letterP">P</span>
+            </span>
+            <span class="letters-orsche" id="lettersOrsche">ORSCHE</span>
           </div>
-
-          <aside class="drive-dossier" id="driveDossier">
-            <p class="dossier-kicker" id="dossierKicker">PORSCHE · STUTTGART</p>
-            <h1 id="dossierTitle">911 GT3 RS</h1>
-            <p class="dossier-copy" id="dossierCopy">
-              Scroll to reveal full color from sketch, rotate toward the right profile, lift the flying doors, and drive across the frame.
-            </p>
-            <div class="dossier-pills">
-              <span><strong>525 PS</strong> · 4.0L Flat-Six</span>
-              <span><strong>3.2 s</strong> · 0–100 km/h</span>
-              <span><strong>296 km/h</strong> · Top Speed</span>
-            </div>
-          </aside>
         </div>
 
-        <div class="scroll-progress-wrap">
-          <span id="stepText">STEP 1 / 4 · COLOR REVEAL</span>
-          <div class="scroll-track"><i id="scrollFill"></i></div>
+        <!-- Car (Sketch -> Color Wipe -> Drives on Red Strip -> Forms "P") -->
+        <div class="car-box" id="carBox">
+          <div class="car-layer sketch-layer">
+            <svg viewBox="0 0 920 420" aria-hidden="true">
+              <path d="M120 282 L188 258 L324 238 L446 164 L612 164 L748 214 L825 222 L825 278 L798 296 L184 296 Z"
+                    fill="#ffffff" stroke="#111111" stroke-width="4" />
+              <path d="M735 126 L755 120 L842 202 L832 214 L818 204 L818 234 L802 234 L802 206 Z"
+                    fill="#ffffff" stroke="#111111" stroke-width="4" />
+              <circle cx="266" cy="296" r="58" fill="#ffffff" stroke="#111111" stroke-width="4" />
+              <circle cx="722" cy="296" r="60" fill="#ffffff" stroke="#111111" stroke-width="4" />
+            </svg>
+          </div>
+
+          <div class="car-layer render-layer" id="renderLayer">
+            <svg viewBox="0 0 920 420" aria-label="Porsche 911 GT3 RS">
+              <defs>
+                <linearGradient id="carBodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#f1f4f8" />
+                  <stop offset="55%" stop-color="#b8c0cc" />
+                  <stop offset="100%" stop-color="#6a717d" />
+                </linearGradient>
+              </defs>
+              <ellipse cx="475" cy="348" rx="355" ry="16" fill="rgba(0,0,0,0.22)" />
+              <path d="M735 126 L755 120 L842 202 L832 214 L818 204 L818 234 L802 234 L802 206 Z" fill="#16181e" />
+              <path d="M722 122 L862 114 L856 130 L730 134 Z" fill="#0f1115" />
+              <path d="M120 282 L188 258 L324 238 L446 164 L612 164 L748 214 L825 222 L825 278 L798 296 L184 296 Z"
+                    fill="url(#carBodyGrad)" stroke="#1e232b" stroke-width="2.5" />
+              <path d="M454 174 L600 174 L696 214 L434 214 Z" fill="#141820" />
+              <path d="M310 230 L354 212 L360 224 L318 238 Z" fill="#d51919" />
+              <rect x="330" y="272" width="330" height="6" fill="#d51919" />
+              <g>
+                <circle cx="266" cy="296" r="58" fill="#121418" />
+                <circle cx="266" cy="296" r="40" fill="#2b2f38" stroke="#9ba2b0" stroke-width="3" />
+                <circle cx="266" cy="296" r="12" fill="#d51919" />
+              </g>
+              <g>
+                <circle cx="722" cy="296" r="60" fill="#121418" />
+                <circle cx="722" cy="296" r="42" fill="#2b2f38" stroke="#9ba2b0" stroke-width="3" />
+                <circle cx="722" cy="296" r="12" fill="#d51919" />
+              </g>
+            </svg>
+          </div>
+
+          <div class="wipe-edge" id="wipeEdge"></div>
         </div>
       </div>
     </section>
 
-    <section id="brand" class="brand-section">
-      <div class="container">
-        <span class="section-tag">02 / BRAND IDENTITY &amp; HERITAGE</span>
-        <h2>DRIVEN BY ENGINEERING.<br>DEFINED BY HERITAGE.</h2>
-        <p class="section-lead">
-          Rooted in Stuttgart sports car engineering, Porsche combines track-bred aerodynamics, naturally aspirated power, and everyday precision.
+    <section class="info-section" id="specs">
+      <div class="info-inner">
+        <span class="tag">PORSCHE · 911 GT3 RS</span>
+        <h2>ENGINEERED FOR PURE TRACK PERFORMANCE.</h2>
+        <p>
+          Founded by Ferdinand Porsche and built into a sports car legend with Ferry Porsche and Anton Piëch, the 911 GT3 RS pairs a 9,000 RPM naturally aspirated flat-six with active DRS aerodynamics.
         </p>
-        <div class="brand-grid">
-          <article class="info-card">
-            <span class="card-label">FOUNDER</span>
-            <h3>Ferdinand Porsche</h3>
-            <p>Pioneered lightweight chassis engineering, high-efficiency powertrains, and sports car design principles that defined the marque.</p>
-          </article>
-          <article class="info-card">
-            <span class="card-label">CO-FOUNDER &amp; SPORTS CAR BUILDER</span>
-            <h3>Ferry Porsche &amp; Anton Piëch</h3>
-            <p>Ferry Porsche guided production sports cars under the Porsche name, while Anton Piëch co-founded the enterprise in 1931 and helped shape its foundations.</p>
-          </article>
-          <article class="info-card">
-            <span class="card-label">BRAND VALUES</span>
-            <h3>Precision · Authenticity · Performance</h3>
-            <p>Purpose-built aero, mechanical feedback, and motorsport durability in every model—with zero unnecessary gimmickry.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section id="specs" class="specs-section">
-      <div class="container">
-        <span class="section-tag">03 / TECHNICAL SPECIFICATIONS</span>
-        <h2>911 GT3 RS BENCHMARKS</h2>
-        <div class="spec-table">
-          <div class="spec-row"><span>Engine</span><strong>4.0-Litre Naturally Aspirated Flat-Six</strong></div>
-          <div class="spec-row"><span>Maximum Power</span><strong>386 kW (525 PS)</strong></div>
-          <div class="spec-row"><span>Maximum Torque</span><strong>465 Nm</strong></div>
-          <div class="spec-row"><span>Maximum Engine Speed</span><strong>9,000 RPM</strong></div>
-          <div class="spec-row"><span>0–100 km/h Acceleration</span><strong>3.2 seconds</strong></div>
-          <div class="spec-row"><span>0–200 km/h Acceleration</span><strong>10.6 seconds</strong></div>
-          <div class="spec-row"><span>Top Track Speed</span><strong>296 km/h</strong></div>
-          <div class="spec-row"><span>Transmission</span><strong>7-Speed Porsche Doppelkupplung (PDK)</strong></div>
-          <div class="spec-row"><span>Peak Downforce</span><strong>860 kg at 285 km/h</strong></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="configurator" class="config-section">
-      <div class="container">
-        <span class="section-tag">04 / STUDIO CONFIGURATOR</span>
-        <h2>EXTERIOR PAINT &amp; DOOR MODE</h2>
-        <div class="config-layout">
-          <div class="config-card">
-            <img
-              src="https://commons.wikimedia.org/wiki/Special:FilePath/Porsche%20911%20GT3%20RS%20(5853511524).jpg"
-              alt="Porsche 911 GT3 RS Configurator View"
-              id="cfgImg"
-            />
-            <div class="cfg-caption" id="cfgCaption">GT Silver Metallic · Flying Doors Closed</div>
-          </div>
-
-          <div class="config-panel">
-            <p class="panel-label">PAINT FINISH</p>
-            <div class="swatch-row">
-              <button type="button" class="swatch active" data-paint="GT Silver Metallic" data-filter="none" style="background:#b8bec7" title="GT Silver Metallic"></button>
-              <button type="button" class="swatch" data-paint="Guards Red" data-filter="sepia(0.85) saturate(5.2) hue-rotate(-28deg) brightness(0.84) contrast(1.16)" style="background:#c91f16" title="Guards Red"></button>
-              <button type="button" class="swatch" data-paint="Shark Blue" data-filter="sepia(0.8) saturate(4.5) hue-rotate(175deg) brightness(0.86) contrast(1.15)" style="background:#1769aa" title="Shark Blue"></button>
-              <button type="button" class="swatch" data-paint="Lizard Green" data-filter="sepia(0.8) saturate(4.6) hue-rotate(62deg) brightness(0.88) contrast(1.14)" style="background:#56a818" title="Lizard Green"></button>
-              <button type="button" class="swatch" data-paint="Obsidian Stealth" data-filter="grayscale(1) brightness(0.5) contrast(1.3)" style="background:#181a1f" title="Obsidian Stealth"></button>
-            </div>
-
-            <p class="panel-label">FLYING DOORS</p>
-            <button type="button" class="toggle-doors-btn" id="toggleDoorsBtn">Toggle Flying Doors: OFF</button>
-          </div>
+        <div class="specs-grid">
+          <div class="spec-box"><strong>525 PS</strong><span>4.0L Flat-Six</span></div>
+          <div class="spec-box"><strong>3.2 s</strong><span>0–100 km/h</span></div>
+          <div class="spec-box"><strong>296 km/h</strong><span>Top Speed</span></div>
+          <div class="spec-box"><strong>860 kg</strong><span>Downforce at 285 km/h</span></div>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <span>PORSCHE · 911 GT3 RS TRIBUTE SHOWCASE</span>
-    <a href="#stage">Back to Top ↑</a>
-  </footer>
-
   <script>
     const stage = document.getElementById('stage');
-    const carRig = document.getElementById('carRig');
-    const frontAngle = document.getElementById('frontAngle');
-    const sideAngle = document.getElementById('sideAngle');
-    const frontColorImg = document.getElementById('frontColorImg');
-    const wipeBar = document.getElementById('wipeBar');
-    const bgWordmark = document.getElementById('bgWordmark');
-    const phaseBadge = document.getElementById('phaseBadge');
-    const scrollFill = document.getElementById('scrollFill');
-    const stepText = document.getElementById('stepText');
-
-    const leftDoor = document.getElementById('leftDoor');
-    const rightDoor = document.getElementById('rightDoor');
-    const sideDoor = document.getElementById('sideDoor');
-    const speedStreak = document.getElementById('speedStreak');
-
-    const dossierKicker = document.getElementById('dossierKicker');
-    const dossierTitle = document.getElementById('dossierTitle');
-    const dossierCopy = document.getElementById('dossierCopy');
+    const carBox = document.getElementById('carBox');
+    const renderLayer = document.getElementById('renderLayer');
+    const wipeEdge = document.getElementById('wipeEdge');
+    const redStrip = document.getElementById('redStrip');
+    const logoFinale = document.getElementById('logoFinale');
+    const letterP = document.getElementById('letterP');
+    const lettersOrsche = document.getElementById('lettersOrsche');
 
     const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
     const sstep = t => { t = clamp(t); return t * t * (3 - 2 * t); };
 
-    function updateScrollSequence() {
+    function update() {
       if (!stage) return;
       const rect = stage.getBoundingClientRect();
       const scrollable = Math.max(1, rect.height - window.innerHeight);
       const p = clamp(-rect.top / scrollable);
 
-      if (scrollFill) scrollFill.style.width = `${(p * 100).toFixed(1)}%`;
+      // 1. Hold sketch briefly (0.0 -> 0.14), then wipe full-color render in (0.14 -> 0.38)
+      const wipeP = sstep(clamp((p - 0.14) / 0.24));
+      renderLayer.style.clipPath = `inset(0 ${((1 - wipeP) * 100).toFixed(2)}% 0 0)`;
+      wipeEdge.style.left = `${(wipeP * 100).toFixed(2)}%`;
+      wipeEdge.style.opacity = wipeP > 0.01 && wipeP < 0.99 ? '1' : '0';
 
-      // 1. Sketch to full color
-      const revealP = sstep(clamp(p / 0.28));
-      if (frontColorImg) {
-        frontColorImg.style.clipPath = `inset(0 ${((1 - revealP) * 100).toFixed(2)}% 0 0)`;
+      // 2. Red strip track slides up & car drives along it (0.28 -> 0.72)
+      const stripIn = sstep(clamp((p - 0.26) / 0.10));
+      const stripOut = sstep(clamp((p - 0.72) / 0.08));
+      redStrip.style.opacity = (stripIn * (1 - stripOut)).toFixed(2);
+      redStrip.style.transform = `translateY(${((1 - stripIn) * 120).toFixed(1)}px)`;
+
+      const driveP = sstep(clamp((p - 0.30) / 0.42));
+
+      // 3. Finale (0.72 -> 1.00): Car moves into "P" first, then "ORSCHE" reveals
+      const finaleP = sstep(clamp((p - 0.72) / 0.20));
+      const showP = p >= 0.76;
+      const showOrsche = p >= 0.85;
+
+      logoFinale.style.opacity = finaleP.toFixed(2);
+      letterP.classList.toggle('active', showP);
+      lettersOrsche.classList.toggle('active', showOrsche);
+
+      // Car X/Y/scale motion
+      let xOffset = 0;
+      let yOffset = 0;
+      let scale = 0.94 + wipeP * 0.08;
+      let carOpacity = 1;
+
+      if (p >= 0.30 && p < 0.72) {
+        // Driving across the red strip from left to right
+        xOffset = lerp(-180, 180, driveP);
+        yOffset = 38;
+        scale = 1.02;
+      } else if (p >= 0.72) {
+        // Steering toward the left "P" position and fading cleanly into the wordmark
+        xOffset = lerp(180, -240, finaleP);
+        yOffset = lerp(38, -10, finaleP);
+        scale = lerp(1.02, 0.25, finaleP);
+        carOpacity = 1 - sstep(clamp((p - 0.80) / 0.12));
       }
-      if (wipeBar) {
-        wipeBar.style.left = `${(revealP * 100).toFixed(2)}%`;
-        wipeBar.style.opacity = revealP > 0.01 && revealP < 0.99 ? '1' : '0';
-      }
 
-      // 2. Rotate toward right profile
-      const turnP = sstep(clamp((p - 0.28) / 0.28));
-      const useSide = turnP >= 0.5;
-      if (frontAngle && sideAngle) {
-        frontAngle.style.opacity = useSide ? '0' : '1';
-        sideAngle.style.opacity = useSide ? '1' : '0';
-      }
-
-      // 3. Flying doors lift
-      const doorOpen = p >= 0.50 && p <= 0.94;
-      leftDoor?.classList.toggle('open', !useSide && doorOpen);
-      rightDoor?.classList.toggle('open', !useSide && doorOpen);
-      sideDoor?.classList.toggle('open', useSide && doorOpen);
-
-      // 4. Move right + driving motion
-      const driveP = sstep(clamp((p - 0.60) / 0.40));
-      const driveX = driveP * 85;
-      const yaw = useSide ? (turnP - 0.5) * 18 : turnP * 22;
-      const scale = 0.96 + revealP * 0.05 - driveP * 0.03;
-
-      if (carRig) {
-        carRig.style.transform = `perspective(1100px) translate3d(${driveX.toFixed(1)}px, 0, 0) rotateY(${yaw.toFixed(1)}deg) scale(${scale.toFixed(4)})`;
-      }
-      speedStreak?.classList.toggle('active', driveP > 0.05);
-
-      if (bgWordmark) {
-        bgWordmark.style.transform = `translate(calc(-50% + ${(-p * 150).toFixed(1)}px), -50%)`;
-      }
-
-      if (p < 0.28) {
-        phaseBadge.textContent = '01 · SKETCH TO FULL COLOR REVEAL';
-        stepText.textContent = 'STEP 1 / 4 · COLOR REVEAL';
-        dossierKicker.textContent = 'PORSCHE · STUTTGART';
-        dossierTitle.textContent = '911 GT3 RS';
-        dossierCopy.textContent = 'Full-color bodywork emerges from the sketch pass with 525 PS (386 kW) from a 4.0L naturally aspirated flat-six.';
-      } else if (p < 0.56) {
-        phaseBadge.textContent = '02 · ROTATING TO RIGHT PROFILE';
-        stepText.textContent = 'STEP 2 / 4 · RIGHT TURN';
-        dossierKicker.textContent = 'FOUNDED BY FERDINAND PORSCHE · FERRY PORSCHE & ANTON PIËCH';
-        dossierTitle.textContent = 'ENGINEERED IN STUTTGART';
-        dossierCopy.textContent = 'Built on Porsche sports car heritage—9,000 RPM redline, 7-speed PDK, and 860 kg peak downforce at 285 km/h.';
-      } else if (p < 0.74) {
-        phaseBadge.textContent = '03 · FLYING DOORS DEPLOYED';
-        stepText.textContent = 'STEP 3 / 4 · FLYING DOORS';
-        dossierKicker.textContent = 'BRAND VALUES · PRECISION & PERFORMANCE';
-        dossierTitle.textContent = 'FLYING DOORS & AERO';
-        dossierCopy.textContent = 'Upward-opening doors lift clear as track performance ramps up—0–100 km/h in 3.2 s and 296 km/h top speed.';
-      } else {
-        phaseBadge.textContent = '04 · DRIVING RIGHT · BRAND & SPECS';
-        stepText.textContent = 'STEP 4 / 4 · RIGHT DRIVE';
-        dossierKicker.textContent = 'PORSCHE BRAND VALUES · AUTHENTICITY & SPEED';
-        dossierTitle.textContent = 'DRIVEN TO THE RIGHT';
-        dossierCopy.textContent = 'Porsche stands for precision engineering, motorsport heritage, and pure driving dynamics with 465 Nm of torque.';
-      }
+      carBox.style.opacity = carOpacity.toFixed(2);
+      carBox.style.transform = `translate3d(${xOffset.toFixed(1)}px, ${yOffset.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
     }
 
-    const swatches = [...document.querySelectorAll('.swatch')];
-    const cfgImg = document.getElementById('cfgImg');
-    const cfgCaption = document.getElementById('cfgCaption');
-    const toggleDoorsBtn = document.getElementById('toggleDoorsBtn');
-
-    let currentPaint = 'GT Silver Metallic';
-    let currentFilter = 'none';
-    let doorsToggled = false;
-
-    function refreshConfigPreview() {
-      if (cfgImg) {
-        cfgImg.style.filter = currentFilter;
-        cfgImg.style.transform = doorsToggled ? 'translateY(-12px) scale(1.02)' : 'translateY(0) scale(1)';
-      }
-      if (cfgCaption) {
-        cfgCaption.textContent = `${currentPaint} · Flying Doors ${doorsToggled ? 'Open' : 'Closed'}`;
-      }
-    }
-
-    swatches.forEach(btn => {
-      btn.addEventListener('click', () => {
-        swatches.forEach(s => s.classList.remove('active'));
-        btn.classList.add('active');
-        currentPaint = btn.dataset.paint || 'GT Silver Metallic';
-        currentFilter = btn.dataset.filter || 'none';
-        refreshConfigPreview();
-      });
-    });
-
-    toggleDoorsBtn?.addEventListener('click', () => {
-      doorsToggled = !doorsToggled;
-      toggleDoorsBtn.classList.toggle('active', doorsToggled);
-      toggleDoorsBtn.textContent = `Toggle Flying Doors: ${doorsToggled ? 'ON' : 'OFF'}`;
-      refreshConfigPreview();
-    });
-
-    window.addEventListener('scroll', updateScrollSequence, { passive: true });
-    window.addEventListener('resize', updateScrollSequence);
-    updateScrollSequence();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
   </script>
 </body>
 </html>
